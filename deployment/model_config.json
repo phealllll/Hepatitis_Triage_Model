@@ -1,0 +1,103 @@
+{
+  "model_version": "hepatitis-triage-1.0.0",
+  "model_file": "hepatitis_pipeline.pkl",
+  "model_sha256": "b1973724681c8e690323455a8ce11505660b9245f897fe29d6dbf57690bf5e27",
+  "created_at": "2026-11-27T16:58:18",
+  "data_version": "hepatitis-uci-v1.0",
+  "algorithm": "LogisticRegression",
+  "best_params": {
+    "clf__C": 0.1,
+    "clf__penalty": "l2"
+  },
+  "deployed_threshold": 0.4,
+  "break_even_prob": 0.0625,
+  "capacity_limit": 0.4,
+  "cost_fn_$": 15000,
+  "cost_fp_$": 1000,
+  "valid_ranges": {
+    "AGE": [
+      1,
+      120
+    ],
+    "BILIRUBIN": [
+      0.0,
+      20.0
+    ],
+    "ALK_PHOSPHATE": [
+      10.0,
+      500.0
+    ],
+    "SGOT": [
+      1.0,
+      1000.0
+    ],
+    "ALBUMIN": [
+      0.5,
+      10.0
+    ]
+  },
+  "valid_categories": {
+    "SEX": [
+      1,
+      2
+    ],
+    "STEROID": [
+      1,
+      2
+    ],
+    "ANTIVIRALS": [
+      1,
+      2
+    ],
+    "FATIGUE": [
+      1,
+      2
+    ],
+    "MALAISE": [
+      1,
+      2
+    ],
+    "ANOREXIA": [
+      1,
+      2
+    ],
+    "LIVER_BIG": [
+      1,
+      2
+    ],
+    "LIVER_FIRM": [
+      1,
+      2
+    ],
+    "SPLEEN_PALPABLE": [
+      1,
+      2
+    ],
+    "SPIDERS": [
+      1,
+      2
+    ],
+    "ASCITES": [
+      1,
+      2
+    ],
+    "VARICES": [
+      1,
+      2
+    ],
+    "HISTOLOGY": [
+      1,
+      2
+    ]
+  },
+  "evaluation": {
+    "val_recall": 0.8333,
+    "test_recall": 1.0,
+    "test_precision": 0.5455,
+    "test_f1": 0.7059,
+    "test_roc_auc": 0.94,
+    "test_savings_per_patient_$": 2741.94,
+    "decision": "GO"
+  },
+  "conditions": []
+}
