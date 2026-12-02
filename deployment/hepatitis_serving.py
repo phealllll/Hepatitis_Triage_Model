@@ -1,12 +1,12 @@
-# ══ hepatitis_serving.py · the production clinical triage path ═════════════
 import json
 import os
+import sys
 from datetime import datetime, timezone
 
 import joblib
 import numpy as np
 import pandas as pd
-import hepatitis_helpers  # noqa: F401 — required so joblib can unpickle custom transformers
+import hepatitis_helpers
 
 NUM_COLS = ["AGE", "BILIRUBIN", "ALK_PHOSPHATE", "SGOT", "ALBUMIN"]
 CAT_COLS = [
@@ -17,17 +17,24 @@ CAT_COLS = [
 RAW_FEATURES = NUM_COLS + CAT_COLS
 
 
-class HepatitisTriager:
-    """Loads one deployment folder and scores raw hepatitis patient records."""
+def _register_custom_transformers():
+    main_mod = sys.modules.get("__main__")
+    if main_mod is not None:
+        if not hasattr(main_mod, "IQROutlierClipper"):
+            setattr(main_mod, "IQROutlierClipper", hepatitis_helpers.IQROutlierClipper)
+        if not hasattr(main_mod, "HepatitisFeatureEngineer"):
+            setattr(main_mod, "HepatitisFeatureEngineer", hepatitis_helpers.HepatitisFeatureEngineer)
 
+
+class HepatitisTriager:
     def __init__(self, folder, log_path=None):
+        _register_custom_transformers()
         with open(os.path.join(folder, "model_config.json")) as f:
             self.config = json.load(f)
         self.model = joblib.load(os.path.join(folder, self.config["model_file"]))
         self.log_path = log_path
 
     def check(self, raw):
-        """Returns one list of validation problems per row (empty list = valid row)."""
         missing = [c for c in RAW_FEATURES if c not in raw.columns]
         if missing:
             raise ValueError(f"Request is missing columns: {missing}")
@@ -35,7 +42,6 @@ class HepatitisTriager:
         problems = []
         for _, row in raw.iterrows():
             row_problems = []
-            # Age is mandatory; clinical lab/symptom fields allow NaN (imputed by pipeline)
             age_val = pd.to_numeric(row["AGE"], errors="coerce")
             if pd.isna(age_val):
                 row_problems.append("AGE is missing or not a number")
@@ -64,7 +70,6 @@ class HepatitisTriager:
         return problems
 
     def predict(self, raw):
-        """Scores each patient row -> probability, triage decision, action, and note."""
         raw = pd.DataFrame(raw).reset_index(drop=True)
         problems = self.check(raw)
         ok = np.array([len(p) == 0 for p in problems])
@@ -109,6 +114,5 @@ class HepatitisTriager:
 
 
 def icu_shortlist(result):
-    """Returns patients flagged for immediate ICU intervention, highest mortality risk first."""
     picks = result[(result["status"] == "scored") & (result["prediction"] == 1)].copy()
     return picks.sort_values("die_prob", ascending=False)
